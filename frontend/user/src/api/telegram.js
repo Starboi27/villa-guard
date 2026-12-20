@@ -1,5 +1,11 @@
-import { request } from './client.js';
+import { demo, isDemo, request } from './client.js';
 
-export const getTelegramLink = (signal) => request('/api/me/telegram', { signal });
-export const startTelegramLink = () => request('/api/me/telegram', { method: 'POST' });
-export const deleteTelegramLink = () => request('/api/me/telegram', { method: 'DELETE' });
+export const getTelegramLink = (signal) => isDemo()
+  ? demo('readTelegram')
+  : request('/api/me/telegram', { signal });
+export const startTelegramLink = () => isDemo()
+  ? demo('linkTelegram')
+  : request('/api/me/telegram', { method: 'POST' });
+export const deleteTelegramLink = () => isDemo()
+  ? demo('unlinkTelegram')
+  : request('/api/me/telegram', { method: 'DELETE' });

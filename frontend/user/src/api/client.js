@@ -1,5 +1,7 @@
 export const tokenKey = 'villa-guard-resident-token';
 export const demoEnabled = import.meta.env?.VITE_ENABLE_DEMO === 'true';
+// 데모에서 새 알림을 확인하는 주기입니다.
+export const DEMO_POLL_MS = 5000;
 const demoToken = 'demo-resident';
 
 const clearLegacyToken = () => {
@@ -28,6 +30,8 @@ export const setToken = (token) => {
   }
 };
 export const isDemo = () => demoEnabled && getToken() === demoToken;
+
+export const demo = async (operation, ...args) => (await import('./demo.js'))[operation](...args);
 
 export const startDemoSession = () => {
   if (!demoEnabled) throw new Error('목 데이터 모드가 꺼져 있어요.');

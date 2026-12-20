@@ -3,6 +3,7 @@ import styles from "./EventListPage.module.css";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { getEvents } from "../api/events.js";
+import { DEMO_POLL_MS } from "../api/client.js";
 import { getTelegramLink } from "../api/telegram.js";
 import { useResource } from "../hooks/useResource.js";
 import { useSession } from "../hooks/useSession.js";
@@ -46,19 +47,14 @@ export const EventListPage = () => {
     },
     [filterString],
   );
-  const { data, error, loading, reload } = useResource(load);
-  const loadTelegram = useCallback(
-    (signal) => demo ? Promise.resolve(null) : getTelegramLink(signal),
-    [demo],
-  );
-  const { data: telegram, error: telegramError, reload: reloadTelegram } = useResource(loadTelegram);
+  const { data, error, loading, reload } = useResource(load, demo ? DEMO_POLL_MS : 0);
+  const { data: telegram, error: telegramError, reload: reloadTelegram } = useResource(getTelegramLink);
 
   useEffect(() => {
-    if (demo) return undefined;
     const refreshStatus = () => reloadTelegram();
     window.addEventListener("focus", refreshStatus);
     return () => window.removeEventListener("focus", refreshStatus);
-  }, [demo, reloadTelegram]);
+  }, [reloadTelegram]);
 
   const updateFilters = (event) => {
     event.preventDefault();
@@ -153,7 +149,7 @@ export const EventListPage = () => {
             role="status"
             aria-label="텔레그램 연결 상태"
           >
-            {demo ? "예시 모드" : telegramError ? "확인 불가" : telegram ? telegramLabels[telegram.status] || "확인 필요" : "확인 중"}
+            {telegramError ? "확인 불가" : telegram ? telegramLabels[telegram.status] || "확인 필요" : "확인 중"}
           </Badge>
         </div>
         <details className={styles.filters}>

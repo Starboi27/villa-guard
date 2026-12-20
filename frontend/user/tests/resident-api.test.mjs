@@ -4,7 +4,7 @@ import { ApiError, getToken, isDemo, request, setToken, startDemoSession, tokenK
 import { login } from '../src/api/auth.js';
 import { getHome } from '../src/api/home.js';
 import { getEvents, submitReport } from '../src/api/events.js';
-import { listEvents, readEvent, report, respond } from '../src/api/demo.js';
+import { linkTelegram, listEvents, NEW_EVENT_DELAY, newEventId, readEvent, readHome, readSettings, readTelegram, report, respond, saveSettings, TELEGRAM_LINK_DELAY, unlinkTelegram } from '../src/api/demo.js';
 import { kstDayStart } from '../src/lib/dateFilters.js';
 
 const eventId = '8f1c2a7e-3b9d-4f4e-9a51-2c6d0e7b1a10';
@@ -232,11 +232,46 @@ test('report saves NORMAL and consent atomically and prevents later changes', ()
 });
 
 test('demo date, action and viewed filters and page counts match the contract', () => {
-  const result = listEvents({ from: '2026-11-02T00:00:00+09:00', to: '2026-11-03T00:00:00+09:00', action: 'INTRUSION_ATTEMPT', viewed: 'false', size: 1, page: 1 });
+  const [latest, , oldest] = listEvents({}).items;
+  const after = (event) => new Date(new Date(event.started_at).getTime() + 1).toISOString();
+  const result = listEvents({ from: after(oldest), to: after(latest), action: 'INTRUSION_ATTEMPT', viewed: 'false', size: 1, page: 1 });
   assert.equal(result.total_count, 2);
   assert.equal(result.items.length, 1);
   assert.equal(result.items[0].zone_type, 'PRIVATE');
   assert.equal(listEvents({ action: 'WALL_CLIMBING' }).total_count, 0);
+});
+
+test('demo adds one new event after the delay and keeps it across later reads', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  assert.equal(listEvents({}).total_count, 3);
+  assert.equal(readHome({}).unconfirmed_count, 1);
+  t.mock.timers.tick(NEW_EVENT_DELAY - 1);
+  respond(eventId, 'UNSURE');
+  assert.equal(listEvents({}).total_count, 3);
+  t.mock.timers.tick(1);
+  assert.equal(listEvents({}).items[0].event_id, newEventId);
+  assert.equal(readHome({}).unconfirmed_count, 1);
+  respond(newEventId, 'SUSPICIOUS');
+  t.mock.timers.tick(NEW_EVENT_DELAY * 10);
+  assert.equal(listEvents({}).total_count, 4);
+  assert.equal(readHome({}).unconfirmed_count, 0);
+});
+
+test('demo telegram goes from pending to linked, and can be cancelled', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  assert.equal(readTelegram().status, 'NOT_LINKED');
+  linkTelegram();
+  assert.equal(readTelegram().status, 'PENDING');
+  t.mock.timers.tick(TELEGRAM_LINK_DELAY);
+  assert.equal(readTelegram().status, 'LINKED');
+  assert.equal(readHome({}).telegram.status, 'LINKED');
+  assert.deepEqual(saveSettings(true), { caution_alert_enabled: true });
+  assert.deepEqual(readSettings(), { caution_alert_enabled: true });
+  unlinkTelegram();
+  linkTelegram();
+  unlinkTelegram();
+  t.mock.timers.tick(TELEGRAM_LINK_DELAY);
+  assert.equal(readTelegram().status, 'NOT_LINKED');
 });
 
 test('U02 loads its summary from the resident home endpoint alone', async () => {

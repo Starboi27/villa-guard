@@ -1,6 +1,8 @@
 import { Link } from "react-router";
 import { getHome } from "../api/home.js";
 import common from "../common.module.css";
+import { useSession } from "../hooks/useSession.js";
+import { DEMO_POLL_MS } from "../api/client.js";
 import { useResource } from "../hooks/useResource.js";
 import { formatTime, label, verdicts } from "../labels.js";
 import { unansweredEventsPath } from "../lib/eventLinks.js";
@@ -14,7 +16,8 @@ import { TelegramIcon, TelegramStatusBadge } from "./TelegramPresentation.jsx";
 import { Card } from "./ui/card.jsx";
 
 export const HomePage = () => {
-  const { data, loading, error, reload } = useResource(getHome);
+  const { demo } = useSession();
+  const { data, loading, error, reload } = useResource(getHome, demo ? DEMO_POLL_MS : 0);
   const unansweredEvents = data?.unanswered_events?.slice(0, 1) ?? [];
 
   return (

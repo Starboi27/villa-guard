@@ -86,11 +86,11 @@ const ResidentLayout = () => {
           VILLA-GUARD
         </Link>
 
-        <AccountMenu user={user} onSignOut={signOut} />
+        <AccountMenu user={user} demo={demo} onSignOut={signOut} />
       </header>
       {demo && (
         <div className={styles.demoBanner} role="status">
-          <strong>목 데이터 모드</strong> 실제 신고나 알림은 전송되지 않아요.
+          <strong>데모용 시뮬레이션</strong> 새 알림과 텔레그램 연결은 예시이며, 실제로 전송되지 않아요.
         </div>
       )}
       <Outlet />

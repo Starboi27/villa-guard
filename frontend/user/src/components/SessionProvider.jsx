@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { getMe, login } from '../api/auth.js';
-import { getToken, isDemo, setToken, startDemoSession } from '../api/client.js';
+import { demoEnabled, getToken, isDemo, setToken, startDemoSession } from '../api/client.js';
 import { SessionContext } from '../SessionContext.js';
+
+// 데모 빌드는 로그인 없이 바로 시작합니다. 로그인 화면을 직접 열었을 때는 그대로 둡니다.
+const restoreSession = () => {
+  if (demoEnabled && !getToken() && window.location.pathname !== '/login') startDemoSession();
+  return Boolean(getToken());
+};
 
 export const SessionProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(getToken()));
+  const [loading, setLoading] = useState(restoreSession);
   const [error, setError] = useState(null);
   const [revision, setRevision] = useState(0);
 

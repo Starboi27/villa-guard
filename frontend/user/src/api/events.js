@@ -1,6 +1,4 @@
-import { isDemo, request } from './client.js';
-
-const demo = async (operation, ...args) => (await import('./demo.js'))[operation](...args);
+import { demo, isDemo, request } from './client.js';
 
 export const getEvents = (filters, signal) => isDemo()
   ? demo('listEvents', filters)

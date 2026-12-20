@@ -8,7 +8,7 @@ import {
 import { Icon } from "./Icon.jsx";
 import styles from "./AccountMenu.module.css";
 
-export function AccountMenu({ user, onSignOut }) {
+export function AccountMenu({ user, demo, onSignOut }) {
   return (
     <MenuTrigger>
       <Button className={styles.trigger} aria-label="메뉴 열기">
@@ -32,7 +32,7 @@ export function AccountMenu({ user, onSignOut }) {
         </div>
         <Menu aria-label="계정 메뉴" className={styles.menu}>
           <MenuItem
-            textValue="로그아웃"
+            textValue={demo ? "로그인 화면 보기" : "로그아웃"}
             className={styles.item}
             onAction={onSignOut}
           >
@@ -40,7 +40,7 @@ export function AccountMenu({ user, onSignOut }) {
               <Icon name="logout" size={18} />
             </span>
             <span className={styles.itemText}>
-              <span>로그아웃</span>
+              <span>{demo ? "로그인 화면 보기" : "로그아웃"}</span>
             </span>
           </MenuItem>
         </Menu>
