@@ -10,6 +10,15 @@
   background: #f8f9fa;
 }
 
+.introLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .skipLink {
   position: absolute;
   top: -80px;

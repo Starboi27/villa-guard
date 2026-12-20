@@ -14,6 +14,7 @@ import { demoEnabled } from "./api/client.js";
 import { useSession } from "./hooks/useSession.js";
 import { eventDetailPath, legacyEventPath, unansweredEventsPath, unviewedEventsPath } from "./lib/eventLinks.js";
 import { LoginPage } from "./components/LoginPage.jsx";
+import { PortfolioPage } from "./components/PortfolioPage.jsx";
 import { HomePage } from "./components/HomePage.jsx";
 import { Icon } from "./components/Icon.jsx";
 import { EventListPage } from "./components/EventListPage.jsx";
@@ -24,6 +25,9 @@ import { StatusPanel } from "./components/StatusPanel.jsx";
 import { Button } from "./components/Button.jsx";
 import { AccountMenu } from "./components/AccountMenu.jsx";
 import { TelegramSettingsPage } from "./components/TelegramSettingsPage.jsx";
+
+// 소개 페이지의 휴대폰 화면 안에서 열렸는지 확인합니다.
+const embedded = window.self !== window.top;
 
 const residentTabs = [
   { path: "/home", label: "홈", icon: "home" },
@@ -88,6 +92,11 @@ const ResidentLayout = () => {
         </Link>
 
         {!demo && <AccountMenu user={user} onSignOut={signOut} />}
+        {demo && !embedded && (
+          <Link to="/" className={styles.introLink}>
+            프로젝트 소개
+          </Link>
+        )}
       </header>
       <Outlet />
       <footer className={common.appFooter}>
@@ -137,7 +146,9 @@ export const App = () => {
       <Route
         path="/"
         element={
-          <Navigate to={legacyEventPath(location.hash) || "/home"} replace />
+          demoEnabled && !legacyEventPath(location.hash)
+            ? <PortfolioPage />
+            : <Navigate to={legacyEventPath(location.hash) || "/home"} replace />
         }
       />
       <Route
