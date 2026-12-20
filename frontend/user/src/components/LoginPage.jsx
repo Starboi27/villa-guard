@@ -3,7 +3,6 @@ import styles from "./LoginPage.module.css";
 import { useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useSession } from "../hooks/useSession.js";
-import { demoEnabled } from "../api/client.js";
 import { eventDetailPath, unansweredEventsPath, unviewedEventsPath } from "../lib/eventLinks.js";
 import { Button } from "./Button.jsx";
 import { Input } from "./ui/input.jsx";
@@ -18,7 +17,6 @@ export const LoginPage = () => {
     retry,
     signOut,
     signIn,
-    startDemo,
   } = useSession();
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,8 +55,6 @@ export const LoginPage = () => {
     event.preventDefault();
     await runAction(() => signIn(loginId.trim(), password), "login");
   };
-
-  const enterDemo = () => runAction(startDemo, "demo");
 
   return (
     <div className={`${common.appShell} ${styles.loginShell}`}>
@@ -182,24 +178,6 @@ export const LoginPage = () => {
                 </fieldset>
               </form>
             </Card>
-            {demoEnabled && (
-              <div className={styles.demoEntry}>
-                <div className={styles.divider} aria-hidden="true">
-                  또는
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className={styles.demoButton}
-                  onClick={enterDemo}
-                  disabled={busy}
-                >
-                  {busyAction === "demo"
-                    ? "목 데이터를 여는 중…"
-                    : "목 데이터로 둘러보기"}
-                </Button>
-              </div>
-            )}
             <p id="login-help" className={styles.loginHelp}>
               <span>계정이 없으신가요?</span>
               계정 발급은 관리자에게 문의해 주세요.

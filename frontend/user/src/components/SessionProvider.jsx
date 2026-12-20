@@ -3,9 +3,9 @@ import { getMe, login } from '../api/auth.js';
 import { demoEnabled, getToken, isDemo, setToken, startDemoSession } from '../api/client.js';
 import { SessionContext } from '../SessionContext.js';
 
-// 데모 빌드는 로그인 없이 바로 시작합니다. 로그인 화면을 직접 열었을 때는 그대로 둡니다.
+// 데모 빌드는 로그인 없이 바로 시작합니다.
 const restoreSession = () => {
-  if (demoEnabled && !getToken() && window.location.pathname !== '/login') startDemoSession();
+  if (demoEnabled && !getToken()) startDemoSession();
   return Boolean(getToken());
 };
 
@@ -42,12 +42,7 @@ export const SessionProvider = ({ children }) => {
     } catch (err) { if (getToken() === result.access_token) setToken(null); throw err; }
   };
   const signOut = () => { setToken(null); setUser(null); setError(null); setLoading(false); };
-  const startDemo = async () => {
-    startDemoSession();
-    setUser(await getMe());
-    setError(null);
-  };
   const retry = () => { setError(null); setLoading(true); setRevision((value) => value + 1); };
 
-  return <SessionContext.Provider value={{ user, loading, error, signIn, signOut, startDemo, retry, demo: isDemo() }}>{children}</SessionContext.Provider>;
+  return <SessionContext.Provider value={{ user, loading, error, signIn, signOut, retry, demo: isDemo() }}>{children}</SessionContext.Provider>;
 };

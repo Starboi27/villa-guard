@@ -10,6 +10,7 @@ import {
   Routes,
   useLocation,
 } from "react-router";
+import { demoEnabled } from "./api/client.js";
 import { useSession } from "./hooks/useSession.js";
 import { eventDetailPath, legacyEventPath, unansweredEventsPath, unviewedEventsPath } from "./lib/eventLinks.js";
 import { LoginPage } from "./components/LoginPage.jsx";
@@ -86,13 +87,8 @@ const ResidentLayout = () => {
           VILLA-GUARD
         </Link>
 
-        <AccountMenu user={user} demo={demo} onSignOut={signOut} />
+        {!demo && <AccountMenu user={user} onSignOut={signOut} />}
       </header>
-      {demo && (
-        <div className={styles.demoBanner} role="status">
-          <strong>데모용 시뮬레이션</strong> 새 알림과 텔레그램 연결은 예시이며, 실제로 전송되지 않아요.
-        </div>
-      )}
       <Outlet />
       <footer className={common.appFooter}>
         우리 집 앞, 조금 더 안심할 수 있도록
@@ -117,7 +113,7 @@ export const App = () => {
   }, [location.pathname]);
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={demoEnabled ? <Navigate to="/home" replace /> : <LoginPage />} />
       <Route element={<ResidentLayout />}>
         <Route path="/home" element={<HomePage />} />
         <Route path="/settings/telegram" element={<TelegramSettingsPage />} />

@@ -167,42 +167,6 @@
   font-weight: 600;
 }
 
-.demoEntry {
-  margin-top: 32px;
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.divider::before,
-.divider::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: var(--border);
-}
-
-.demoEntry .demoButton {
-  min-height: 48px;
-  border-color: transparent;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.demoEntry p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-}
-
 .loginHelp {
   margin-top: 32px;
   color: var(--muted);
